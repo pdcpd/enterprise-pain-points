@@ -4,7 +4,7 @@ import json
 import os
 import random
 from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for, flash
-from app import get_db
+from db import get_db
 
 marketing_bp = Blueprint('marketing', __name__, url_prefix='/marketing')
 

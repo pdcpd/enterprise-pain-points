@@ -9,6 +9,7 @@ from flask import (
     send_file, Response
 )
 from dotenv import load_dotenv
+from db import get_db, close_db, DATABASE
 from marketing import marketing_bp, init_marketing_db
 
 load_dotenv()
@@ -16,25 +17,11 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv('SECRET_KEY', os.urandom(24).hex())
 
-# ── Database helpers ──────────────────────────────────────────
-
-DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance', 'app.db')
-
-
-def get_db():
-    if 'db' not in g:
-        g.db = sqlite3.connect(DATABASE)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA journal_mode=WAL")
-        g.db.execute("PRAGMA foreign_keys=ON")
-    return g.db
-
+# ── Database helpers (imported from db.py) ───────────────────
 
 @app.teardown_appcontext
-def close_db(exception):
-    db = g.pop('db', None)
-    if db is not None:
-        db.close()
+def _close_db(exception):
+    close_db(exception)
 
 
 def init_db():
