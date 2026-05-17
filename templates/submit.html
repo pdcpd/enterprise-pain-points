@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}提交痛点 - 蚌埠企业痛点研究院{% endblock %}
+
+{% block content %}
+<div class="container form-page">
+    <div class="form-card">
+        <h2>📝 提交企业痛点</h2>
+        <p class="form-desc">填写以下信息，告诉我们您企业遇到的真实痛点。<br>提交即有机会获得现金奖励和免费AI解决方案！</p>
+
+        <form id="pain-point-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>企业名称 <span class="required">*</span></label>
+                    <input type="text" name="company_name" placeholder="例：蚌埠XX科技有限公司" required>
+                </div>
+                <div class="form-group">
+                    <label>所属行业</label>
+                    <select name="industry">
+                        <option value="">请选择行业</option>
+                        <option>智能制造/传感器</option>
+                        <option>新型显示/光电</option>
+                        <option>汽车零部件</option>
+                        <option>新能源</option>
+                        <option>生物化工/医药</option>
+                        <option>商业航天</option>
+                        <option>IT/互联网</option>
+                        <option>餐饮/零售/服务业</option>
+                        <option>建筑/房地产</option>
+                        <option>农业/农产品加工</option>
+                        <option>教育/培训</option>
+                        <option>其他制造业</option>
+                        <option>其他</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>联系人姓名 <span class="required">*</span></label>
+                    <input type="text" name="contact_name" placeholder="您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label>联系电话</label>
+                    <input type="tel" name="contact_phone" placeholder="手机号码">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>联系邮箱</label>
+                <input type="email" name="contact_email" placeholder="example@company.com">
+            </div>
+
+            <div class="form-group">
+                <label>痛点一（最困扰您的问题） <span class="required">*</span></label>
+                <textarea name="pain_point_1" placeholder="例：客户获取成本越来越高，传统的线下推广效果越来越差，线上又不知道怎么做…" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>痛点二</label>
+                <textarea name="pain_point_2" placeholder="例：内部管理流程混乱，员工协同效率低，沟通成本高…"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>痛点三</label>
+                <textarea name="pain_point_3" placeholder="例：财务记账繁琐，税务申报总是出错，缺乏专业财务人员…"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>您最希望AI帮您解决哪个问题？</label>
+                <textarea name="ai_wish" placeholder="例：希望有一个工具能自动帮我们找客户、发营销内容…"></textarea>
+                <div class="hint">描述越具体，入选概率越高！</div>
+            </div>
+
+            <button type="submit" class="btn btn-gold" style="width:100%; font-size:1.1rem; padding:14px;" id="submit-btn">
+                ✍️ 提交痛点，参与抽奖
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Success modal -->
+<div class="modal-overlay" id="success-modal">
+    <div class="modal-box">
+        <div class="icon-big checkmark">✅</div>
+        <h3>提交成功！🎉</h3>
+        <p>感谢您参与企业痛点征集活动！<br>
+        我们将尽快评审您的痛点，并通过您留下的联系方式告知结果。<br><br>
+        <strong>参与奖</strong>将通过微信红包发放，请留意好友请求。</p>
+        <a href="/" class="btn btn-primary">返回首页</a>
+        <a href="/submit" class="btn btn-outline" style="margin-left:12px;">再提一个</a>
+    </div>
+</div>
+
+<div class="modal-overlay" id="error-modal">
+    <div class="modal-box">
+        <div class="icon-big">❌</div>
+        <h3>提交失败</h3>
+        <p id="error-msg">请检查表单后重试。</p>
+        <button class="btn btn-primary" onclick="closeErrorModal()">知道了</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('pain-point-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+
+    const formData = new FormData(this);
+    try {
+        const resp = await fetch('/submit', {
+            method: 'POST',
+            body: new URLSearchParams(formData),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        });
+        const data = await resp.json();
+        if (data.ok) {
+            document.getElementById('success-modal').classList.add('active');
+            this.reset();
+        } else {
+            showError(data.errors ? data.errors.join('；') : '提交失败，请重试');
+        }
+    } catch (err) {
+        showError('网络错误，请检查连接后重试');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '✍️ 提交痛点，参与抽奖';
+    }
+});
+
+function showError(msg) {
+    document.getElementById('error-msg').textContent = msg;
+    document.getElementById('error-modal').classList.add('active');
+}
+
+function closeErrorModal() {
+    document.getElementById('error-modal').classList.remove('active');
+}
+</script>
+{% endblock %}

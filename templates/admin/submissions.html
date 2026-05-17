@@ -1,0 +1,92 @@
+{% extends "admin/base_admin.html" %}
+{% block page_title %}📋 痛点管理{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; padding:16px 20px; margin-bottom:16px;">
+    <form method="GET" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <input type="text" name="search" placeholder="搜索企业/联系人/痛点…" value="{{ search }}"
+               style="padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:0.9rem;flex:1;min-width:150px;">
+        <select name="status" style="padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:0.9rem;">
+            <option value="">全部状态</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>待处理</option>
+            <option value="reviewed" {% if status_filter == 'reviewed' %}selected{% endif %}>已评审</option>
+            <option value="solved" {% if status_filter == 'solved' %}selected{% endif %}>已解决</option>
+        </select>
+        <select name="category" style="padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:0.9rem;">
+            <option value="">全部分类</option>
+            {% for cat in categories %}
+            <option value="{{ cat.pain_category }}" {% if category_filter == cat.pain_category %}selected{% endif %}>{{ cat.pain_category }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">筛选</button>
+        <a href="{{ url_for('admin_submissions') }}" class="btn btn-sm btn-outline">重置</a>
+    </form>
+</div>
+
+<!-- Stats bar -->
+<div style="display:flex; gap:16px; margin-bottom:16px; font-size:0.85rem; color:#64748b;">
+    <span>共 <strong>{{ submissions|length }}</strong> 条记录</span>
+</div>
+
+<!-- Table -->
+<div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow-x:auto;">
+    {% if submissions %}
+    <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+        <thead>
+            <tr style="background:#f8fafc; text-align:left;">
+                <th style="padding:10px 14px;">ID</th>
+                <th style="padding:10px 14px;">企业</th>
+                <th style="padding:10px 14px;">行业</th>
+                <th style="padding:10px 14px;">联系人</th>
+                <th style="padding:10px 14px;">痛点摘要</th>
+                <th style="padding:10px 14px;">分类</th>
+                <th style="padding:10px 14px;">状态</th>
+                <th style="padding:10px 14px;">奖项</th>
+                <th style="padding:10px 14px;">时间</th>
+                <th style="padding:10px 14px;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in submissions %}
+            <tr style="border-top:1px solid #f1f5f9;">
+                <td style="padding:10px 14px;color:#94a3b8;">#{{ item.id }}</td>
+                <td style="padding:10px 14px;font-weight:500;">{{ item.company_name }}</td>
+                <td style="padding:10px 14px;">{{ item.industry or '-' }}</td>
+                <td style="padding:10px 14px;">
+                    <div>{{ item.contact_name }}</div>
+                    {% if item.contact_phone %}<div style="color:#94a3b8;font-size:0.75rem;">{{ item.contact_phone }}</div>{% endif %}
+                </td>
+                <td style="padding:10px 14px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ item.pain_point_1 }}</td>
+                <td style="padding:10px 14px;">
+                    {% if item.pain_category %}
+                    <span style="display:inline-block;background:#eff6ff;color:#2563eb;padding:2px 8px;border-radius:100px;font-size:0.75rem;">{{ item.pain_category }}</span>
+                    {% endif %}
+                </td>
+                <td style="padding:10px 14px;">
+                    {% if item.status == 'pending' %}<span style="color:#f59e0b;font-weight:500;">待处理</span>
+                    {% elif item.status == 'reviewed' %}<span style="color:#3b82f6;font-weight:500;">已评审</span>
+                    {% elif item.status == 'solved' %}<span style="color:#059669;font-weight:500;">已解决</span>
+                    {% else %}{{ item.status }}{% endif %}
+                </td>
+                <td style="padding:10px 14px;">
+                    {% if item.reward_level %}
+                    <span style="display:inline-block;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:100px;font-size:0.75rem;">{{ item.reward_level }}</span>
+                    {% endif %}
+                </td>
+                <td style="padding:10px 14px;color:#94a3b8;font-size:0.75rem;">{{ item.created_at[:10] }}</td>
+                <td style="padding:10px 14px;">
+                    <a href="{{ url_for('admin_submission_detail', id=item.id) }}" class="btn btn-sm btn-primary" style="font-size:0.75rem;padding:4px 10px;">编辑</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:60px;text-align:center;color:#94a3b8;">
+        <p style="font-size:1.1rem;">暂无匹配记录</p>
+        <p>调整筛选条件试试</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

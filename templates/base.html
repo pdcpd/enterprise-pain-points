@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}蚌埠企业痛点研究院{% endblock %}</title>
+    <meta name="description" content="蚌埠企业痛点研究院 - 有奖征集企业痛点，用AI赋能中小企业">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🗺️ 企业痛点研究院 <small>蚌埠</small></a>
+            <div class="nav-links">
+                <a href="/">首页</a>
+                <a href="/submit">提交痛点</a>
+                <a href="/list">痛点墙</a>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+        <div class="container">
+            <p>蚌埠企业痛点研究院 &mdash; 用AI赋能中小企业</p>
+            <p style="margin-top: 4px; font-size: 0.85rem;">有奖征集企业痛点 · AI驱动解决方案</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

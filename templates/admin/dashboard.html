@@ -1,0 +1,116 @@
+{% extends "admin/base_admin.html" %}
+{% block page_title %}📈 数据概览{% endblock %}
+
+{% block content %}
+<!-- Stats cards -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
+    <div style="background:#fff; border-radius:10px; padding:20px; border:1px solid #e2e8f0;">
+        <div style="color:#94a3b8;font-size:0.85rem;">总提交数</div>
+        <div style="font-size:2rem;font-weight:800;color:#2563eb;">{{ total }}</div>
+    </div>
+    <div style="background:#fff; border-radius:10px; padding:20px; border:1px solid #e2e8f0;">
+        <div style="color:#94a3b8;font-size:0.85rem;">待处理</div>
+        <div style="font-size:2rem;font-weight:800;color:#f59e0b;">{{ pending }}</div>
+    </div>
+    <div style="background:#fff; border-radius:10px; padding:20px; border:1px solid #e2e8f0;">
+        <div style="color:#94a3b8;font-size:0.85rem;">已评审</div>
+        <div style="font-size:2rem;font-weight:800;color:#3b82f6;">{{ reviewed }}</div>
+    </div>
+    <div style="background:#fff; border-radius:10px; padding:20px; border:1px solid #e2e8f0;">
+        <div style="color:#94a3b8;font-size:0.85rem;">已解决/交付</div>
+        <div style="font-size:2rem;font-weight:800;color:#059669;">{{ solved }}</div>
+    </div>
+    <div style="background:#fff; border-radius:10px; padding:20px; border:1px solid #e2e8f0;">
+        <div style="color:#94a3b8;font-size:0.85rem;">今日新增</div>
+        <div style="font-size:2rem;font-weight:800;color:#8b5cf6;">{{ today_count }}</div>
+    </div>
+</div>
+
+<!-- Recent submissions -->
+<div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow:hidden; margin-bottom:24px;">
+    <div style="padding:16px 20px; border-bottom:1px solid #e2e8f0; font-weight:600; font-size:0.95rem;">
+        📋 最新提交
+    </div>
+    <div style="overflow-x:auto;">
+        {% if recent %}
+        <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+            <thead>
+                <tr style="background:#f8fafc; text-align:left;">
+                    <th style="padding:10px 16px;">ID</th>
+                    <th style="padding:10px 16px;">企业</th>
+                    <th style="padding:10px 16px;">行业</th>
+                    <th style="padding:10px 16px;">痛点摘要</th>
+                    <th style="padding:10px 16px;">状态</th>
+                    <th style="padding:10px 16px;">时间</th>
+                    <th style="padding:10px 16px;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent %}
+                <tr style="border-top:1px solid #f1f5f9;">
+                    <td style="padding:10px 16px;color:#94a3b8;">#{{ item.id }}</td>
+                    <td style="padding:10px 16px;font-weight:500;">{{ item.company_name }}</td>
+                    <td style="padding:10px 16px;">{{ item.industry or '-' }}</td>
+                    <td style="padding:10px 16px;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ item.pain_point_1 }}</td>
+                    <td style="padding:10px 16px;">
+                        {% if item.status == 'pending' %}<span style="color:#f59e0b;">待处理</span>
+                        {% elif item.status == 'reviewed' %}<span style="color:#3b82f6;">已评审</span>
+                        {% elif item.status == 'solved' %}<span style="color:#059669;">已解决</span>
+                        {% else %}{{ item.status }}{% endif %}
+                    </td>
+                    <td style="padding:10px 16px;color:#94a3b8;font-size:0.8rem;">{{ item.created_at[:16] }}</td>
+                    <td style="padding:10px 16px;">
+                        <a href="{{ url_for('admin_submission_detail', id=item.id) }}" class="btn btn-sm btn-primary">详情</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding:40px;text-align:center;color:#94a3b8;">暂无提交记录</div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+    <!-- Categories breakdown -->
+    <div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; padding:20px;">
+        <h3 style="font-size:1rem; margin-bottom:16px;">🏷️ 痛点分类分布</h3>
+        {% if categories %}
+        {% for cat in categories %}
+        <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:4px;">
+                <span>{{ cat.pain_category }}</span>
+                <span style="color:#2563eb;font-weight:600;">{{ cat.c }}条</span>
+            </div>
+            <div style="height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;">
+                {% set pct = (cat.c / total * 100) if total > 0 else 0 %}
+                <div style="height:100%;width:{{ pct }}%;background:#2563eb;border-radius:3px;"></div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="color:#94a3b8;">暂无分类数据</p>
+        {% endif %}
+    </div>
+
+    <!-- Quick actions -->
+    <div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; padding:20px;">
+        <h3 style="font-size:1rem; margin-bottom:16px;">⚡ 快捷操作</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <a href="{{ url_for('admin_submissions', status='pending') }}" class="btn btn-sm btn-outline" style="text-align:center;">
+                查看待处理的痛点 ({{ pending }}条)
+            </a>
+            <a href="{{ url_for('admin_submissions') }}" class="btn btn-sm btn-outline" style="text-align:center;">
+                管理全部痛点
+            </a>
+            <a href="{{ url_for('admin_export') }}" class="btn btn-sm btn-outline" style="text-align:center;">
+                导出全部数据 (CSV)
+            </a>
+            <a href="/" target="_blank" class="btn btn-sm btn-outline" style="text-align:center;">
+                查看公开首页
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

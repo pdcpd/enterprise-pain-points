@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}企业痛点墙 - 蚌埠企业痛点研究院{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📋 企业 <span>痛点墙</span></h2>
+        <p style="text-align:center; color:#64748b; margin-bottom:32px;">
+            这里展示了蚌埠企业提交的真实痛点，看看有没有你也遇到的？
+        </p>
+
+        {% if submissions %}
+        <div class="pain-point-list">
+            {% for item in submissions %}
+            <div class="pain-point-item">
+                <div>
+                    <span class="company">{{ item.company_name }}</span>
+                    {% if item.industry %}<span class="industry-badge">{{ item.industry }}</span>{% endif %}
+                    {% if item.reward_level %}<span class="reward-badge">{{ item.reward_level }}</span>{% endif %}
+                    {% if item.pain_category %}<span class="industry-badge" style="background:#f0fdf4; color:#16a34a;">{{ item.pain_category }}</span>{% endif %}
+                </div>
+                <div class="pain-text">{{ item.pain_point_1 }}</div>
+                {% if item.ai_wish %}
+                <div style="margin-top:8px; font-size:0.85rem; color:#2563eb;">
+                    💡 期望AI解决：{{ item.ai_wish[:100] }}{% if item.ai_wish|length > 100 %}…{% endif %}
+                </div>
+                {% endif %}
+                <div class="date">{{ item.created_at[:10] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}">← 上一页</a>
+            {% endif %}
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                <span class="current">{{ p }}</span>
+                {% else %}
+                <a href="?page={{ p }}">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}">下一页 →</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:60px 0; color:#94a3b8;">
+            <p style="font-size:1.2rem;">还没有公开的痛点</p>
+            <p>成为第一个提交者吧！</p>
+            <a href="/submit" class="btn btn-primary" style="margin-top:16px;">提交痛点</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}蚌埠企业痛点研究院 - 有奖征集企业痛点{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="prize-badge">🏆 有奖征集 &mdash; 金奖 <span class="gold">2,000元</span></div>
+        <h1>说出企业痛点，<br>我们用AI帮你解决</h1>
+        <p class="subtitle">
+            蚌埠企业痛点研究院正式启动！面向全市中小企业有奖征集经营中的真实痛点。
+            提交即有机会获得现金奖励 + 免费的AI解决方案。
+        </p>
+        <div class="cta-group">
+            <a href="/submit" class="btn btn-gold" style="font-size:1.1rem; padding: 14px 36px;">
+                ✍️ 立即提交痛点
+            </a>
+            <a href="#how-it-works" class="btn btn-outline" style="border-color: rgba(255,255,255,0.6); color: #fff;">
+                了解详情
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-bar">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>{{ total_count }}</h3>
+                <p>已征集痛点</p>
+            </div>
+            <div class="stat-item">
+                <h3>{{ public_count }}</h3>
+                <p>已公开痛点</p>
+            </div>
+            <div class="stat-item">
+                <h3>{{ categories|length }}</h3>
+                <p>覆盖行业分类</p>
+            </div>
+            <div class="stat-item">
+                <h3>随时</h3>
+                <p>开放征集</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="section" id="how-it-works">
+    <div class="container">
+        <h2 class="section-title">参与方式 — <span>三步搞定</span></h2>
+        <div class="steps">
+            <div class="step-item">
+                <h4>提交痛点</h4>
+                <p>花3分钟填写企业真实痛点，越具体越好</p>
+            </div>
+            <div class="step-item">
+                <h4>专家评审</h4>
+                <p>研究院团队对痛点进行分类、评估价值</p>
+            </div>
+            <div class="step-item">
+                <h4>赢取奖励</h4>
+                <p>入选痛点获得现金奖励 + 免费AI解决方案</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Prize Tiers -->
+<section class="section bg-white">
+    <div class="container">
+        <h2 class="section-title">🏅 <span>奖项设置</span></h2>
+        <div class="prize-cards">
+            <div class="prize-card">
+                <div class="icon">🥇</div>
+                <div class="amount">2,000元</div>
+                <div class="label">金痛点奖</div>
+                <div class="desc">痛点具有行业普遍性、代表性<br>+ 免费定制AI解决方案</div>
+            </div>
+            <div class="prize-card featured">
+                <div class="icon">🥈</div>
+                <div class="amount">1,000元</div>
+                <div class="label">银痛点奖</div>
+                <div class="desc">痛点描述清晰、有深度<br>+ 免费AI工具使用资格</div>
+            </div>
+            <div class="prize-card">
+                <div class="icon">🥉</div>
+                <div class="amount">500元</div>
+                <div class="label">铜痛点奖</div>
+                <div class="desc">痛点真实有效、有价值<br>+ AI诊断报告一份</div>
+            </div>
+            <div class="prize-card">
+                <div class="icon">🎁</div>
+                <div class="amount">50元</div>
+                <div class="label">参与奖</div>
+                <div class="desc">提交即得微信红包<br>人人有份</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent public submissions -->
+{% if recent_public %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📋 最新 <span>企业痛点</span></h2>
+        <div class="pain-point-list">
+            {% for item in recent_public %}
+            <div class="pain-point-item">
+                <div>
+                    <span class="company">{{ item.company_name }}</span>
+                    {% if item.industry %}<span class="industry-badge">{{ item.industry }}</span>{% endif %}
+                    {% if item.reward_level %}<span class="reward-badge">{{ item.reward_level }}</span>{% endif %}
+                </div>
+                <div class="pain-text">{{ item.pain_point_1 }}</div>
+                <div class="date">{{ item.created_at[:10] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if public_count > 10 %}
+        <div style="text-align:center; margin-top:24px;">
+            <a href="/list" class="btn btn-outline">查看全部痛点 →</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Category Cloud -->
+{% if categories %}
+<section class="section bg-white">
+    <div class="container">
+        <h2 class="section-title">🏷️ 痛点 <span>分类统计</span></h2>
+        <div style="text-align:center;">
+            {% for cat in categories %}
+            <span class="category-tag">{{ cat.pain_category }} ({{ cat.c }})</span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="section" style="background: linear-gradient(135deg, #1e3a5f, #2563eb); color:#fff; text-align:center;">
+    <div class="container">
+        <h2 style="font-size:1.75rem; margin-bottom:12px;">你的痛点，就是我们的课题</h2>
+        <p style="opacity:0.9; margin-bottom:24px; max-width:600px; margin-left:auto; margin-right:auto;">
+            每一个真实的痛点，都可能成为改变行业的力量。<br>
+            立即参与，让AI为你赋能。
+        </p>
+        <a href="/submit" class="btn btn-gold" style="font-size:1.1rem; padding:14px 36px;">
+            ✍️ 提交企业痛点
+        </a>
+    </div>
+</section>
+
+{% endblock %}

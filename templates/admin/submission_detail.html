@@ -1,0 +1,114 @@
+{% extends "admin/base_admin.html" %}
+{% block page_title %}痛点详情 #{{ sub.id }}{% endblock %}
+
+{% block content %}
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Submission info -->
+    <div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; padding:24px;">
+        <h3 style="font-size:1rem; margin-bottom:16px;">📄 提交信息</h3>
+
+        <table style="width:100%; font-size:0.9rem;">
+            <tr><td style="padding:8px 0;color:#64748b;width:80px;">企业</td><td style="padding:8px 0;font-weight:500;">{{ sub.company_name }}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;">行业</td><td style="padding:8px 0;">{{ sub.industry or '-' }}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;">联系人</td><td style="padding:8px 0;">{{ sub.contact_name }}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;">电话</td><td style="padding:8px 0;">{{ sub.contact_phone or '-' }}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;">邮箱</td><td style="padding:8px 0;">{{ sub.contact_email or '-' }}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;">提交时间</td><td style="padding:8px 0;">{{ sub.created_at }}</td></tr>
+        </table>
+
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">
+
+        <h4 style="font-size:0.95rem; margin-bottom:12px;">痛点描述</h4>
+        <div style="background:#f8fafc; border-radius:8px; padding:16px; margin-bottom:12px;">
+            <div style="font-weight:600;color:#2563eb;margin-bottom:4px;">痛点一</div>
+            <div>{{ sub.pain_point_1 }}</div>
+        </div>
+        {% if sub.pain_point_2 %}
+        <div style="background:#f8fafc; border-radius:8px; padding:16px; margin-bottom:12px;">
+            <div style="font-weight:600;color:#2563eb;margin-bottom:4px;">痛点二</div>
+            <div>{{ sub.pain_point_2 }}</div>
+        </div>
+        {% endif %}
+        {% if sub.pain_point_3 %}
+        <div style="background:#f8fafc; border-radius:8px; padding:16px; margin-bottom:12px;">
+            <div style="font-weight:600;color:#2563eb;margin-bottom:4px;">痛点三</div>
+            <div>{{ sub.pain_point_3 }}</div>
+        </div>
+        {% endif %}
+        {% if sub.ai_wish %}
+        <div style="background:#fef3c7; border-radius:8px; padding:16px;">
+            <div style="font-weight:600;color:#92400e;margin-bottom:4px;">💡 期望AI解决</div>
+            <div>{{ sub.ai_wish }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Edit form -->
+    <div style="background:#fff; border-radius:10px; border:1px solid #e2e8f0; padding:24px;">
+        <h3 style="font-size:1rem; margin-bottom:16px;">✏️ 评审操作</h3>
+        <form method="POST">
+            <div class="form-group">
+                <label>痛点分类</label>
+                <select name="pain_category">
+                    <option value="">请选择分类</option>
+                    {% for cat in all_categories %}
+                    <option value="{{ cat }}" {% if sub.pain_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>处理状态</label>
+                <select name="status">
+                    <option value="pending" {% if sub.status == 'pending' %}selected{% endif %}>待处理</option>
+                    <option value="reviewed" {% if sub.status == 'reviewed' %}selected{% endif %}>已评审</option>
+                    <option value="solved" {% if sub.status == 'solved' %}selected{% endif %}>已解决/已交付</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>奖项等级</label>
+                    <select name="reward_level">
+                        <option value="">未获奖</option>
+                        <option value="金痛点奖" {% if sub.reward_level == '金痛点奖' %}selected{% endif %}>🥇 金痛点奖 (2000元)</option>
+                        <option value="银痛点奖" {% if sub.reward_level == '银痛点奖' %}selected{% endif %}>🥈 银痛点奖 (1000元)</option>
+                        <option value="铜痛点奖" {% if sub.reward_level == '铜痛点奖' %}selected{% endif %}>🥉 铜痛点奖 (500元)</option>
+                        <option value="参与奖" {% if sub.reward_level == '参与奖' %}selected{% endif %}>🎁 参与奖 (50元)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>奖励状态</label>
+                    <select name="reward_status">
+                        <option value="none" {% if sub.reward_status == 'none' %}selected{% endif %}>未发放</option>
+                        <option value="pending" {% if sub.reward_status == 'pending' %}selected{% endif %}>待发放</option>
+                        <option value="paid" {% if sub.reward_status == 'paid' %}selected{% endif %}>已发放</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>管理员备注</label>
+                <textarea name="admin_notes" rows="4" placeholder="评审意见、跟进记录、解决方案思路等">{{ sub.admin_notes or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" name="is_public" value="1" {% if sub.is_public %}checked{% endif %}>
+                    公开到痛点墙（展示企业名称和痛点内容）
+                </label>
+            </div>
+
+            <div style="display:flex;gap:12px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">保存修改</button>
+            </div>
+        </form>
+
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">
+
+        <form method="POST" action="{{ url_for('delete_submission', id=sub.id) }}" onsubmit="return confirm('确定删除此记录？此操作不可撤销。')">
+            <button type="submit" class="btn btn-sm btn-danger">删除此记录</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

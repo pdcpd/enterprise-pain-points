@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}管理后台{% endblock %} - 企业痛点研究院</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-layout { display: flex; min-height: 100vh; }
+        .admin-sidebar {
+            width: 220px; background: #1e293b; color: #fff; padding: 24px 0; flex-shrink: 0;
+        }
+        .admin-sidebar .logo { padding: 0 20px 24px; border-bottom: 1px solid #334155; margin-bottom: 16px; font-size: 1rem; font-weight: 700; }
+        .admin-sidebar .logo small { color: #94a3b8; font-size: 0.75rem; }
+        .admin-sidebar nav a {
+            display: block; padding: 10px 20px; color: #94a3b8; font-size: 0.9rem;
+            transition: all 0.2s; border-left: 3px solid transparent;
+        }
+        .admin-sidebar nav a:hover, .admin-sidebar nav a.active { background: #334155; color: #fff; border-left-color: #3b82f6; }
+        .admin-main { flex: 1; padding: 24px 32px; background: #f8fafc; min-width: 0; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .admin-header h2 { font-size: 1.5rem; }
+        .flash-messages-admin { margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <div class="admin-sidebar">
+            <div class="logo">📊 痛点研究院 <small>管理后台</small></div>
+            <nav>
+                <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">📈 数据概览</a>
+                <a href="{{ url_for('admin_submissions') }}" class="{% if request.endpoint == 'admin_submissions' or request.endpoint == 'admin_submission_detail' %}active{% endif %}">📋 痛点管理</a>
+                <a href="{{ url_for('admin_export') }}">📥 导出数据</a>
+                <a href="{{ url_for('admin_logout') }}" style="color:#ef4444;">🚪 退出登录</a>
+            </nav>
+        </div>
+        <div class="admin-main">
+            <div class="admin-header">
+                <h2>{% block page_title %}数据概览{% endblock %}</h2>
+                <span style="color:#94a3b8;font-size:0.85rem;">{{ session.get('admin_username', 'admin') }} · {{ now().strftime('%Y-%m-%d') }}</span>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages-admin">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>
