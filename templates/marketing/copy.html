@@ -1,0 +1,144 @@
+{% extends "marketing/base_marketing.html" %}
+{% block mkt_content %}
+
+<section class="mkt-hero">
+    <div class="container">
+        <h1>✍️ AI文案生成</h1>
+        <p>输入您的产品/服务信息，AI自动生成多个版本的营销文案</p>
+    </div>
+</section>
+
+<nav class="mkt-nav">
+    <a href="/marketing">概览</a>
+    <a href="/marketing/copy" class="active">✍️ 文案生成</a>
+    <a href="/marketing/profile">👥 客户画像</a>
+    <a href="/marketing/strategy">📈 获客策略</a>
+</nav>
+
+<div class="mkt-section">
+    <div class="mkt-card">
+        <form id="copy-form">
+            <div class="form-group">
+                <label>所属行业</label>
+                <select name="industry" id="industry" required>
+                    <option value="">请选择行业</option>
+                    <option value="智能制造/传感器">智能制造/传感器</option>
+                    <option value="新型显示/光电">新型显示/光电</option>
+                    <option value="汽车零部件">汽车零部件</option>
+                    <option value="新能源">新能源</option>
+                    <option value="生物化工/医药">生物化工/医药</option>
+                    <option value="餐饮/零售/服务业">餐饮/零售/服务业</option>
+                    <option value="IT/互联网">IT/互联网</option>
+                    <option value="教育/培训">教育/培训</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>产品/服务描述</label>
+                <textarea name="product" id="product" placeholder="请简要描述您的产品或服务，例如：我们是一家蚌埠本地的制造企业，主要生产工业传感器…"></textarea>
+            </div>
+            <div class="form-group">
+                <label>内容类型</label>
+                <select name="channel" id="channel">
+                    <option value="wechat">📱 公众号文章</option>
+                    <option value="ads">📢 广告文案</option>
+                    <option value="social">💬 社交媒体/朋友圈</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>语气风格</label>
+                <select name="tone" id="tone">
+                    <option value="专业">专业权威</option>
+                    <option value="亲切">亲切友好</option>
+                    <option value="紧迫">紧迫感/限时</option>
+                    <option value="故事">故事化叙述</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;" id="gen-btn">
+                🚀 生成文案
+            </button>
+        </form>
+    </div>
+
+    <div class="loading-spinner" id="loading">
+        <div class="spinner"></div>
+        <p style="color:#64748b; margin-top:12px;">AI正在生成营销文案…</p>
+    </div>
+
+    <div class="result-area" id="results">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-weight:600; color:#059669;">✅ 生成完成</span>
+            <span style="font-size:0.8rem; color:#94a3b8;">Demo模式 · 内容可直接使用</span>
+        </div>
+        <div id="result-list"></div>
+    </div>
+</div>
+
+<script>
+document.getElementById('copy-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('gen-btn');
+    btn.disabled = true; btn.textContent = '生成中…';
+    document.getElementById('loading').classList.add('active');
+    document.getElementById('results').classList.remove('active');
+
+    const data = {
+        industry: document.getElementById('industry').value,
+        product: document.getElementById('product').value,
+        channel: document.getElementById('channel').value,
+        tone: document.getElementById('tone').value,
+        count: 3
+    };
+
+    try {
+        const result = await apiCall('/marketing/api/generate-copy', data);
+        if (result.ok) {
+            renderResults(result.results, data.channel);
+            document.getElementById('results').classList.add('active');
+        }
+    } catch (err) {
+        showToast('生成失败，请重试');
+    } finally {
+        btn.disabled = false; btn.textContent = '🚀 生成文案';
+        document.getElementById('loading').classList.remove('active');
+    }
+});
+
+function renderResults(results, channel) {
+    const container = document.getElementById('result-list');
+    container.innerHTML = '';
+
+    results.forEach((r, i) => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+
+        let content = '';
+        let fullText = '';
+
+        if (channel === 'wechat') {
+            fullText = `标题：${r.title}\n\n${r.body}\n\n${r.cta || ''}`;
+            content = `
+                <div style="position:absolute;top:8px;right:8px;font-size:0.7rem;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:100px;">方案${i+1}</div>
+                <div class="copy-result-title">${r.title}</div>
+                <div class="copy-result-body">${r.body}</div>
+                ${r.cta ? `<div class="copy-result-cta">👉 ${r.cta}</div>` : ''}
+            `;
+        } else {
+            fullText = r.text;
+            content = `
+                <div style="position:absolute;top:8px;right:8px;font-size:0.7rem;background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:100px;">方案${i+1}</div>
+                <div class="copy-result-body">${r.text}</div>
+            `;
+        }
+
+        div.innerHTML = content + `
+            <div class="actions">
+                <button class="btn btn-sm btn-outline" onclick="copyText(${JSON.stringify(fullText)})">📋 复制</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+</script>
+
+{% endblock %}

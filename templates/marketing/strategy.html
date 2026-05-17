@@ -1,0 +1,159 @@
+{% extends "marketing/base_marketing.html" %}
+{% block mkt_content %}
+
+<section class="mkt-hero">
+    <div class="container">
+        <h1>📈 AI获客策略定制</h1>
+        <p>根据您的行业、预算和目标，AI自动生成量身定制的获客方案</p>
+    </div>
+</section>
+
+<nav class="mkt-nav">
+    <a href="/marketing">概览</a>
+    <a href="/marketing/copy">✍️ 文案生成</a>
+    <a href="/marketing/profile">👥 客户画像</a>
+    <a href="/marketing/strategy" class="active">📈 获客策略</a>
+</nav>
+
+<div class="mkt-section">
+    <div class="mkt-card">
+        <form id="strategy-form">
+            <div class="form-group">
+                <label>所属行业</label>
+                <select name="industry" id="industry" required>
+                    <option value="">请选择行业</option>
+                    <option value="智能制造/传感器">智能制造/传感器</option>
+                    <option value="新型显示/光电">新型显示/光电</option>
+                    <option value="汽车零部件">汽车零部件</option>
+                    <option value="新能源">新能源</option>
+                    <option value="生物化工/医药">生物化工/医药</option>
+                    <option value="餐饮/零售/服务业">餐饮/零售/服务业</option>
+                    <option value="IT/互联网">IT/互联网</option>
+                    <option value="教育/培训">教育/培训</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>月营销预算（元）</label>
+                <select name="budget" id="budget">
+                    <option value="3000">3,000元以下 · 低成本起步</option>
+                    <option value="8000" selected>5,000 - 10,000元 · 中等投入</option>
+                    <option value="20000">15,000 - 30,000元 · 规模推广</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>主要获客目标</label>
+                <input type="text" name="goals" id="goals" placeholder="例：3个月内获得100个有效客户线索" value="提升品牌知名度和获取客户线索">
+            </div>
+            <div class="form-group">
+                <label>目前使用的渠道（选填）</label>
+                <input type="text" name="current_channels" id="current_channels" placeholder="例：微信朋友圈、朋友介绍、线下门店">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;" id="strategy-btn">
+                🚀 生成获客策略
+            </button>
+        </form>
+    </div>
+
+    <div class="loading-spinner" id="loading">
+        <div class="spinner"></div>
+        <p style="color:#64748b; margin-top:12px;">AI正在制定获客策略…</p>
+    </div>
+
+    <div class="result-area" id="results">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span style="font-weight:600; color:#059669;">✅ 策略生成完成</span>
+            <span style="font-size:0.8rem; color:#94a3b8;">Demo模式</span>
+        </div>
+        <div id="strategy-content"></div>
+    </div>
+</div>
+
+<script>
+document.getElementById('strategy-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('strategy-btn');
+    btn.disabled = true; btn.textContent = '生成中…';
+    document.getElementById('loading').classList.add('active');
+    document.getElementById('results').classList.remove('active');
+
+    const data = {
+        industry: document.getElementById('industry').value,
+        budget: document.getElementById('budget').value,
+        goals: document.getElementById('goals').value,
+        current_channels: document.getElementById('current_channels').value
+    };
+
+    try {
+        const result = await apiCall('/marketing/api/generate-strategy', data);
+        if (result.ok) {
+            renderStrategy(result.strategy);
+            document.getElementById('results').classList.add('active');
+        }
+    } catch (err) {
+        showToast('生成失败，请重试');
+    } finally {
+        btn.disabled = false; btn.textContent = '🚀 生成获客策略';
+        document.getElementById('loading').classList.remove('active');
+    }
+});
+
+function renderStrategy(strategy) {
+    const container = document.getElementById('strategy-content');
+
+    let channelsHtml = strategy.channels.map(c => `
+        <div class="strategy-channel">
+            <span class="name">${c.name}</span>
+            <span>
+                <span class="ratio">${c.ratio}</span>
+                <span style="color:#94a3b8; font-size:0.8rem; margin-left:4px;">| ${c.detail}</span>
+            </span>
+        </div>
+    `).join('');
+
+    container.innerHTML = `
+        <div style="background:#fff; border-radius:8px; border:1px solid #e2e8f0; padding:16px; margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:600;">💰 建议预算范围</span>
+                <span style="font-size:1.25rem; font-weight:700; color:#059669;">${strategy.budget_range}</span>
+            </div>
+        </div>
+
+        <div style="background:#f0f9ff; border:1px solid #bfdbfe; border-radius:8px; padding:16px; margin-bottom:16px;">
+            <h4 style="font-size:0.95rem; color:#1e40af; margin-bottom:8px;">🎯 目标分析</h4>
+            <p style="font-size:0.9rem; color:#475569;">${strategy.goal_analysis || ''}</p>
+        </div>
+
+        <div style="background:#fff; border-radius:8px; border:1px solid #e2e8f0; overflow:hidden; margin-bottom:16px;">
+            <div style="padding:12px 16px; background:#f8fafc; font-weight:600; border-bottom:1px solid #e2e8f0;">
+                📡 渠道组合方案
+            </div>
+            <div style="padding:0 16px;">
+                ${channelsHtml}
+            </div>
+        </div>
+
+        <div style="background:#fff; border-radius:8px; border:1px solid #e2e8f0; padding:16px;">
+            <h4 style="font-size:0.95rem; margin-bottom:8px;">📅 执行时间线</h4>
+            <div style="font-size:0.9rem; color:#475569; white-space:pre-wrap;">${strategy.timeline}</div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:16px;">
+            <button class="btn btn-sm btn-outline" onclick="copyStrategy(${JSON.stringify(strategy)})">📋 复制策略报告</button>
+        </div>
+    `;
+}
+
+function copyStrategy(strategy) {
+    let text = `【AI获客策略报告】\n`;
+    text += `预算范围：${strategy.budget_range}\n\n`;
+    text += `渠道方案：\n`;
+    strategy.channels.forEach(c => {
+        text += `  - ${c.name}（${c.ratio}）：${c.detail}\n`;
+    });
+    text += `\n执行时间线：\n${strategy.timeline}`;
+    copyText(text);
+}
+</script>
+
+{% endblock %}

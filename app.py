@@ -9,6 +9,7 @@ from flask import (
     send_file, Response
 )
 from dotenv import load_dotenv
+from marketing import marketing_bp, init_marketing_db
 
 load_dotenv()
 
@@ -415,12 +416,18 @@ def inject_now():
     return {'now': datetime.now}
 
 
+# ── Register blueprints ──────────────────────────────────────
+
+app.register_blueprint(marketing_bp)
+
+
 # ── Init and run ──────────────────────────────────────────────
 
 if __name__ == '__main__':
     init_db()
     with app.app_context():
         setup_admin()
+        init_marketing_db()
     port = int(os.getenv('PORT', 5000))
     print(f' * 启动成功！端口: {port}')
     print(' * 公开访问: http://localhost:{}'.format(port))

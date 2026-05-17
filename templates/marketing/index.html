@@ -1,0 +1,82 @@
+{% extends "marketing/base_marketing.html" %}
+{% block mkt_content %}
+
+<section class="mkt-hero">
+    <div class="container">
+        <h1>🤖 AI营销获客工具</h1>
+        <p>用AI轻松生成营销文案、分析客户画像、制定获客策略 — 让您的企业获客效率提升10倍</p>
+    </div>
+</section>
+
+<nav class="mkt-nav">
+    <a href="/marketing" class="active">概览</a>
+    <a href="/marketing/copy">✍️ 文案生成</a>
+    <a href="/marketing/profile">👥 客户画像</a>
+    <a href="/marketing/strategy">📈 获客策略</a>
+</nav>
+
+<div class="mkt-section">
+    <div class="feature-grid">
+        <a href="/marketing/copy" style="text-decoration:none;color:inherit;">
+            <div class="feature-card">
+                <div class="icon">✍️</div>
+                <h3>AI文案生成</h3>
+                <p>输入产品信息，3秒生成公众号文章、广告文案、社交媒体内容。支持多种行业和风格。</p>
+                <div style="margin-top:16px;"><span class="btn btn-sm btn-primary">开始创作</span></div>
+            </div>
+        </a>
+        <a href="/marketing/profile" style="text-decoration:none;color:inherit;">
+            <div class="feature-card">
+                <div class="icon">👥</div>
+                <h3>客户画像分析</h3>
+                <p>AI自动分析您的目标客户群体，输出详细的客户画像、痛点和触达渠道建议。</p>
+                <div style="margin-top:16px;"><span class="btn btn-sm btn-primary">开始分析</span></div>
+            </div>
+        </a>
+        <a href="/marketing/strategy" style="text-decoration:none;color:inherit;">
+            <div class="feature-card">
+                <div class="icon">📈</div>
+                <h3>获客策略定制</h3>
+                <p>根据您的行业、预算和目标，AI自动生成量身定制的获客方案和渠道组合。</p>
+                <div style="margin-top:16px;"><span class="btn btn-sm btn-primary">制定策略</span></div>
+            </div>
+        </a>
+    </div>
+
+    <div class="mkt-card" style="text-align:center;">
+        <h3>🚀 快速上手</h3>
+        <p style="color:#64748b; margin-bottom:20px;">
+            选择上方任意功能开始使用。<br>
+            目前为Demo模式，所有内容由AI实时生成，可直接复制使用。
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <a href="/marketing/copy" class="btn btn-primary">✍️ 生成文案</a>
+            <a href="/marketing/profile" class="btn btn-outline">👥 分析客户</a>
+            <a href="/marketing/strategy" class="btn btn-outline">📈 定制策略</a>
+        </div>
+    </div>
+
+    <div class="mkt-card">
+        <h3>💡 适用场景</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div style="padding:12px; background:#f0f9ff; border-radius:8px;">
+                <div style="font-weight:600; margin-bottom:4px;">🌐 微信公众号运营</div>
+                <div style="font-size:0.85rem;color:#64748b;">AI生成专业文章，保持稳定更新</div>
+            </div>
+            <div style="padding:12px; background:#f0fdf4; border-radius:8px;">
+                <div style="font-weight:600; margin-bottom:4px;">📱 朋友圈/社群营销</div>
+                <div style="font-size:0.85rem;color:#64748b;">批量产出朋友圈素材，提升曝光</div>
+            </div>
+            <div style="padding:12px; background:#fef3c7; border-radius:8px;">
+                <div style="font-weight:600; margin-bottom:4px;">📢 广告投放</div>
+                <div style="font-size:0.85rem;color:#64748b;">A/B测试多版本广告文案，优化ROI</div>
+            </div>
+            <div style="padding:12px; background:#f3e8ff; border-radius:8px;">
+                <div style="font-weight:600; margin-bottom:4px;">🎯 精准获客</div>
+                <div style="font-size:0.85rem;color:#64748b;">分析客户画像，制定精准触达策略</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

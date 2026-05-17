@@ -1,0 +1,125 @@
+{% extends "marketing/base_marketing.html" %}
+{% block mkt_content %}
+
+<section class="mkt-hero">
+    <div class="container">
+        <h1>👥 AI客户画像分析</h1>
+        <p>AI自动分析您的目标客户，输出详细的客户画像、痛点和触达策略</p>
+    </div>
+</section>
+
+<nav class="mkt-nav">
+    <a href="/marketing">概览</a>
+    <a href="/marketing/copy">✍️ 文案生成</a>
+    <a href="/marketing/profile" class="active">👥 客户画像</a>
+    <a href="/marketing/strategy">📈 获客策略</a>
+</nav>
+
+<div class="mkt-section">
+    <div class="mkt-card">
+        <form id="profile-form">
+            <div class="form-group">
+                <label>所属行业</label>
+                <select name="industry" id="industry" required>
+                    <option value="">请选择行业</option>
+                    <option value="智能制造/传感器">智能制造/传感器</option>
+                    <option value="新型显示/光电">新型显示/光电</option>
+                    <option value="汽车零部件">汽车零部件</option>
+                    <option value="新能源">新能源</option>
+                    <option value="生物化工/医药">生物化工/医药</option>
+                    <option value="餐饮/零售/服务业">餐饮/零售/服务业</option>
+                    <option value="IT/互联网">IT/互联网</option>
+                    <option value="教育/培训">教育/培训</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>产品/服务描述</label>
+                <textarea name="product" id="product" placeholder="请详细描述您的产品或服务，包括核心卖点、价格区间、目标客群等"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;" id="analyze-btn">
+                🚀 开始分析
+            </button>
+        </form>
+    </div>
+
+    <div class="loading-spinner" id="loading">
+        <div class="spinner"></div>
+        <p style="color:#64748b; margin-top:12px;">AI正在分析客户画像…</p>
+    </div>
+
+    <div class="result-area" id="results">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span style="font-weight:600; color:#059669;">✅ 分析完成</span>
+            <span style="font-size:0.8rem; color:#94a3b8;">Demo模式</span>
+        </div>
+        <div id="profile-content"></div>
+    </div>
+</div>
+
+<script>
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('analyze-btn');
+    btn.disabled = true; btn.textContent = '分析中…';
+    document.getElementById('loading').classList.add('active');
+    document.getElementById('results').classList.remove('active');
+
+    const data = {
+        industry: document.getElementById('industry').value,
+        product: document.getElementById('product').value
+    };
+
+    try {
+        const result = await apiCall('/marketing/api/analyze-customer', data);
+        if (result.ok) {
+            renderProfile(result.profile);
+            document.getElementById('results').classList.add('active');
+        }
+    } catch (err) {
+        showToast('分析失败，请重试');
+    } finally {
+        btn.disabled = false; btn.textContent = '🚀 开始分析';
+        document.getElementById('loading').classList.remove('active');
+    }
+});
+
+function renderProfile(profile) {
+    const container = document.getElementById('profile-content');
+    container.innerHTML = `
+        <div class="profile-section">
+            <h4>🎯 目标客户画像</h4>
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:16px;">
+                <div style="font-size:1.1rem; font-weight:600;">${profile.persona}</div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h4>😣 核心痛点</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                ${profile.pain_points.map(p => `<span class="profile-tag">${p}</span>`).join('')}
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h4>📡 推荐触达渠道</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                ${profile.channels.map(c => `<span class="profile-tag" style="background:#f0fdf4; color:#16a34a; border-color:#bbf7d0;">${c}</span>`).join('')}
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h4>💡 核心价值主张</h4>
+            <div style="background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:16px; color:#92400e;">
+                ${profile.value_proposition}
+            </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:16px;">
+            <button class="btn btn-sm btn-outline" onclick="copyText('目标客户：${profile.persona}\\n\\n核心痛点：${profile.pain_points.join('；')}\\n\\n推荐渠道：${profile.channels.join('、')}\\n\\n价值主张：${profile.value_proposition}')">📋 复制报告</button>
+        </div>
+    `;
+}
+</script>
+
+{% endblock %}
